@@ -1,0 +1,85 @@
+.note-spacer {
+  flex: 1 1 auto;
+}
+
+/* we're using these colors for the notes
+ * "pink", "blue", "green", "yellow", "purple", "orange"
+ */
+
+.note-icon-pink {
+  color: var(--pink-dark);
+}
+
+.note-toolbar-pink {
+  background-color: var(--pink-light);
+}
+
+.note-background-pink {
+  background-color: var(--pink-lighter);
+}
+
+
+.note-icon-blue {
+  color: var(--blue-dark);
+}
+
+.note-toolbar-blue {
+  background-color: var(--blue-light);
+}
+
+.note-icon-green {
+  color: var(--green-dark);
+}
+
+.note-toolbar-green {
+  background-color: var(--green-light);
+}
+
+.note-icon-yellow {
+  color: var(--yellow-dark);
+}
+
+.note-toolbar-yellow {
+  background-color: var(--yellow-light);
+}
+
+.note-icon-purple {
+  color: var(--purple-dark);
+}
+
+.note-toolbar-purple {
+  background-color: var(--purple-light);
+}
+
+.note-icon-orange {
+  color: var(--orange-dark);
+}
+
+.note-toolbar-orange {
+  background-color: var(--orange-light);
+}
+
+.note-background-blue {
+  background-color: var(--blue-lighter);
+}
+
+.note-background-green {
+  background-color: var(--green-lighter);
+}
+
+.note-background-yellow {
+  background-color: var(--yellow-lighter);
+}
+
+.note-background-purple {
+  background-color: var(--purple-lighter);
+}
+
+.note-background-orange {
+  background-color: var(--orange-lighter);
+}
+
+.note-content {
+  height: calc(100vh - 64px);
+  padding: 16px;
+}

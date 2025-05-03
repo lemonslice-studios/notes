@@ -1,4 +1,36 @@
 /* You can add global styles to this file, and also import other style files */
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+:root {
+  --pink-lighter: #FFE5EC;
+  --pink-light: #FFD1DC;
+  --pink-dark: #D48CA3;
+
+  --blue-lighter: #D6EFF7;
+  --blue-light: #b8e4f3;
+  --blue-dark: #42ccec;
+
+  --green-lighter: #D9E8D4;
+  --green-light: #BFD8B8;
+  --green-dark: #7A9C79;
+
+  --yellow-lighter: #FFF3D1;
+  --yellow-light: #FFECB3;
+  --yellow-dark: #C7B479;
+
+  --purple-lighter: #EBE0ED;
+  --purple-light: #DCC6E0;
+  --purple-dark: #A288A5;
+
+  --orange-lighter: #FFF0D6;
+  --orange-light: #ffe5ba;
+  --orange-dark: #fec666;
+}
