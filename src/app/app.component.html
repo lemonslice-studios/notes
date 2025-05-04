@@ -1,8 +1,10 @@
 <div class="app-container">
   <app-note-toolbar class="note-toolbar"
-                    [note]="currentNote"
+                    [note]="note"
                     (noteSwitched)="onNoteSwitched( $event )"/>
   <app-note-editor class="note-editor"
-                   [(note)]="currentNote"/>
+                   [note]="note"
+                   (noteChanged)="onNoteChange( $event )"
+  />
 </div>
 

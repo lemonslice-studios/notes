@@ -1,7 +1,6 @@
 export interface Note {
   id: ColorName;
   content: string;
-  position?: { start: number; end: number };
 }
 
 // names are used as storage keys and in css classes

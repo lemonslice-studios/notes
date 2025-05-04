@@ -1,7 +1,7 @@
-import {Component} from '@angular/core';
+import {Component, viewChild} from '@angular/core';
 import {NoteToolbarComponent} from './note-toolbar/note-toolbar.component';
 import {NoteEditorComponent} from './note-editor/note-editor.component';
-import {ColorName, Names, Note} from './note.model';
+import {ColorName, Note} from './note.model';
 import {NoteStateServiceService} from './note-state-service.service';
 
 
@@ -16,15 +16,21 @@ import {NoteStateServiceService} from './note-state-service.service';
 })
 export class AppComponent {
   title = 'Six Notes';
-  currentNote: Note;
+
+  note: Note;
+  noteEditor = viewChild.required(NoteEditorComponent);
 
   constructor(public state: NoteStateServiceService) {
-    this.currentNote = this.state.getNoteByColor(Names[0])
+    this.note = state.getNoteByColor(ColorName.Pink);
   }
 
   onNoteSwitched($event: ColorName) {
-    console.log("onNoteSwitched:  " + $event);
-    // TODO: update current note
-    this.currentNote = this.state.getNoteByColor($event);
+    console.log("note switched: " + $event);
+    this.note = this.state.getNoteByColor($event);
   }
+
+  onNoteChange($event: ColorName) {
+    console.log("note changed: " + $event);
+  }
+
 }

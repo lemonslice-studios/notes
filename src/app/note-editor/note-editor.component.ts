@@ -1,5 +1,5 @@
-import {Component, ElementRef, model, viewChild} from '@angular/core';
-import {Note} from '../note.model';
+import {Component, ElementRef, input, output, viewChild} from '@angular/core';
+import {ColorName, Note} from '../note.model';
 
 @Component({
   selector: 'app-note-editor',
@@ -8,16 +8,18 @@ import {Note} from '../note.model';
   styleUrl: './note-editor.component.css'
 })
 export class NoteEditorComponent {
-  note = model.required<Note>()
+  note = input.required<Note>();
+  noteChanged = output<ColorName>();
 
-  noteEditor = viewChild.required<ElementRef<HTMLTextAreaElement>>('noteEditor');
+  noteEditorElement = viewChild.required<ElementRef<HTMLTextAreaElement>>('noteEditor');
 
   constructor() {
   }
 
-
-  updateNoteContent($event: Event) {
-    // console.log("noteEditor: " + this.noteEditor().nativeElement.value)
-    // console.log("updateNoteContent:  " + JSON.stringify($event));
+  updateContent($event: Event) {
+    if (this.note) {
+      this.note().content = this.noteEditorElement().nativeElement.value;
+      this.noteChanged.emit(this.note().id)
+    }
   }
 }
