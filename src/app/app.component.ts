@@ -1,33 +1,30 @@
 import {Component} from '@angular/core';
-import {MatToolbar} from '@angular/material/toolbar';
-import {MatIcon} from '@angular/material/icon';
-import {MatIconButton} from '@angular/material/button';
+import {NoteToolbarComponent} from './note-toolbar/note-toolbar.component';
+import {NoteEditorComponent} from './note-editor/note-editor.component';
+import {ColorName, Names, Note} from './note.model';
 import {NoteStateServiceService} from './note-state-service.service';
-import {ColorName, Names} from './note.model';
 
 
 @Component({
   selector: 'app-root',
-  imports: [MatToolbar, MatIcon, MatIconButton],
+  imports: [
+    NoteToolbarComponent,
+    NoteEditorComponent
+  ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
 export class AppComponent {
   title = 'Six Notes';
+  currentNote: Note;
 
   constructor(public state: NoteStateServiceService) {
+    this.currentNote = this.state.getNoteByColor(Names[0])
   }
 
-
-  updateNote($event: Event) {
-    // let target = $event.target as HTMLInputElement;
-    // this.noteContent[this.noteNumber] = target.value;
-    console.log($event);
-  }
-
-  protected readonly Names = Names;
-
-  switchNote(id: ColorName) {
-    this.state.setCurrent(id);
+  onNoteSwitched($event: ColorName) {
+    console.log("onNoteSwitched:  " + $event);
+    // TODO: update current note
+    this.currentNote = this.state.getNoteByColor($event);
   }
 }

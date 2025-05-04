@@ -1,0 +1,20 @@
+<mat-toolbar class="note-toolbar-{{note().id}}">
+  <button mat-icon-button class="note-icon" aria-label="Note button with menu icon">
+    <mat-icon>menu</mat-icon>
+  </button>
+  <span>Six Notes</span>
+  <span class="note-spacer"></span>
+
+  @for (name of Names; track name) {
+    <button mat-icon-button
+            class="note-icon-{{name}}"
+            (click)="switchNote(name)"
+            [attr.aria-label]="'Note button icon ' + name">
+      @if (name == note().id) {
+        <mat-icon>radio_button_checked</mat-icon>
+      } @else {
+        <mat-icon>radio_button_unchecked</mat-icon>
+      }
+    </button>
+  }
+</mat-toolbar>

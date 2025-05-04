@@ -1,0 +1,7 @@
+<div
+  class="note-content note-background-{{note().id}}">
+  <textarea
+    (input)="updateNoteContent( $event )"
+    [value]="note().content"
+    #noteEditor></textarea>
+</div>

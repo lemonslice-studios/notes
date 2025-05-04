@@ -1,26 +1,8 @@
-<mat-toolbar class="note-toolbar-{{state.getCurrent()}}">
-  <button mat-icon-button class="note-icon" aria-label="Note button with menu icon">
-    <mat-icon>menu</mat-icon>
-  </button>
-  <span>Six Notes</span>
-  <span class="note-spacer"></span>
-
-  @for (name of Names; track name) {
-    <button mat-icon-button
-            class="note-icon-{{name}}"
-            (click)="switchNote(name)"
-            [attr.aria-label]="'Note button icon ' + name">
-      @if (state.isCurrent(name)) {
-        <mat-icon>radio_button_checked</mat-icon>
-      } @else {
-        <mat-icon>radio_button_unchecked</mat-icon>
-      }
-    </button>
-  }
-  <!--            [classList]="'note-icon-' + name"-->
-</mat-toolbar>
-
-<div
-  class="note-content note-background-{{state.getCurrent()}}">
-  {{ state.getCurrentNote().content }}
+<div class="app-container">
+  <app-note-toolbar class="note-toolbar"
+                    [note]="currentNote"
+                    (noteSwitched)="onNoteSwitched( $event )"/>
+  <app-note-editor class="note-editor"
+                   [(note)]="currentNote"/>
 </div>
+

@@ -5,7 +5,6 @@ import {ColorName, Names, Note} from './note.model';
   providedIn: 'root'
 })
 export class NoteStateServiceService {
-  private current = Names[0];
   private notes = new Map<ColorName, Note>();
 
   constructor() {
@@ -28,29 +27,13 @@ export class NoteStateServiceService {
 
   updateNote(note: Partial<Note> & { id: string }) {
     this.notes.set(note.id, {
-        ...this.getCurrentNote(),
+        ...this.getNoteByColor(note.id),
         ...note
       }
     );
   }
 
-  setCurrent(id: ColorName) {
-    this.current = id;
-  }
-
-  getCurrent(): ColorName {
-    return this.current;
-  }
-
-  isCurrent(id: ColorName): boolean {
-    return this.current === id;
-  }
-
-  getCurrentNote(): Note {
-    return this.getNote(this.current);
-  }
-
-  getNote(id: ColorName): Note {
+  getNoteByColor(id: ColorName): Note {
     return <Note>this.notes.get(id);
   }
 }
