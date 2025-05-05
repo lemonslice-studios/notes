@@ -1,6 +1,19 @@
 
-.note-spacer {
+.note-spacer-1 {
+  flex: 0 1 30px;
+}
+
+.note-spacer-2 {
   flex: 1 1 auto;
+
+}
+
+.note-toolbar {
+  -webkit-app-region: drag
+}
+
+.note-icon {
+  -webkit-app-region: no-drag
 }
 
 /* we're using these colors for the notes

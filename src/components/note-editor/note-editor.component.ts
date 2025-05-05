@@ -22,4 +22,6 @@ export class NoteEditorComponent {
       this.noteChanged.emit(this.note().id)
     }
   }
+
+
 }

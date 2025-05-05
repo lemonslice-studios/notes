@@ -25,5 +25,22 @@ export class NoteToolbarComponent {
 
   switchNote(id: ColorName) {
     this.noteSwitched.emit(id);
+    this.setNoteColorTheme(id);
+  }
+
+  setNoteColorTheme(color: ColorName) {
+    const rootElement = document.documentElement;
+    const noteColor = getComputedStyle(rootElement).getPropertyValue(`--${color}-light`).trim();
+
+    // Find the meta theme-color tag
+    let themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (!themeMeta) {
+      // Create it if it doesn't exist
+      themeMeta = document.createElement('meta');
+      themeMeta.setAttribute('name', 'theme-color');
+      document.head.appendChild(themeMeta);
+    }
+    // Set the content of the theme-color tag
+    themeMeta.setAttribute('content', noteColor);
   }
 }

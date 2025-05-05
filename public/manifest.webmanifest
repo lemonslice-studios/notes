@@ -1,9 +1,10 @@
 {
   "name": "sixnotes2",
   "short_name": "sixnotes2",
-  "theme_color": "#1976d2",
-  "background_color": "#fafafa",
+  "theme_color": "#FFD1DC",
+  "background_color": "#FFD1DC",
   "display": "standalone",
+  "display_override": ["window-controls-overlay"],  // Enable Window Controls Overlay
   "scope": "./",
   "start_url": "./",
   "icons": [
