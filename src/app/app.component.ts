@@ -1,8 +1,8 @@
 import {Component, viewChild} from '@angular/core';
-import {NoteToolbarComponent} from './note-toolbar/note-toolbar.component';
-import {NoteEditorComponent} from './note-editor/note-editor.component';
-import {ColorName, Note} from './note.model';
-import {NoteStateServiceService} from './note-state-service.service';
+import {NoteToolbarComponent} from '../components/note-toolbar/note-toolbar.component';
+import {NoteEditorComponent} from '../components/note-editor/note-editor.component';
+import {ColorName, Note} from '../models/note.model';
+import {NoteStateServiceService} from '../services/note-state-service.service';
 
 
 @Component({

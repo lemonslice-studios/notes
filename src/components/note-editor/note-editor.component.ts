@@ -1,5 +1,5 @@
 import {Component, ElementRef, input, output, viewChild} from '@angular/core';
-import {ColorName, Note} from '../note.model';
+import {ColorName, Note} from '../../models/note.model';
 
 @Component({
   selector: 'app-note-editor',

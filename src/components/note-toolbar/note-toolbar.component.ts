@@ -1,5 +1,5 @@
 import {Component, model, output} from '@angular/core';
-import {ColorName, Names, Note} from '../note.model';
+import {ColorName, Names, Note} from '../../models/note.model';
 import {MatToolbar} from '@angular/material/toolbar';
 import {MatIconButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';

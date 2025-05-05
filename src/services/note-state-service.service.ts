@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {ColorName, Names, Note} from './note.model';
+import {ColorName, Names, Note} from '../models/note.model';
 
 @Injectable({
   providedIn: 'root'
