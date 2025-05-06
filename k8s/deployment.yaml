@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: six-notes
+  labels:
+    app: six-notes
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: six-notes
+  template:
+    metadata:
+      labels:
+        app: six-notes
+    spec:
+      containers:
+      - name: six-notes
+        image: six-notes:latest  # Replace with your actual image repository/tag
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 80
+          name: http
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 300m
+            memory: 256Mi
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 30
+          timeoutSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 5
+          timeoutSeconds: 3
+      # Uncomment if you need to pull from a private registry
+      # imagePullSecrets:
+      # - name: regcred

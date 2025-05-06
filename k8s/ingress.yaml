@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: six-notes-ingress
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    # Add additional annotations as needed for your specific ingress controller
+    # nginx.ingress.kubernetes.io/rewrite-target: /
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  rules:
+  - host: six-notes.example.com  # Replace with your actual domain
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: six-notes
+            port:
+              number: 80
+  # Uncomment to add TLS support
+  # tls:
+  # - hosts:
+  #   - six-notes.example.com
+  #   secretName: six-notes-tls

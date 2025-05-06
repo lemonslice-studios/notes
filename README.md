@@ -57,3 +57,27 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Docker Deployment
+
+This project includes a Dockerfile for building and running the application in a production environment:
+
+```bash
+# Build the Docker image
+docker build -t six-notes:latest .
+
+# Run the container
+docker run -p 8080:80 six-notes:latest
+```
+
+After running these commands, the application will be available at `http://localhost:8080/`.
+
+## Kubernetes Deployment
+
+For deploying to a Kubernetes cluster, configuration files are provided in the `k8s/` directory:
+
+- `deployment.yaml`: Defines the deployment with replicas and resource limits
+- `service.yaml`: Exposes the application within the cluster
+- `ingress.yaml`: Configures external access to the application
+
+See the [Kubernetes deployment README](k8s/README.md) for detailed instructions on deploying to Kubernetes.
