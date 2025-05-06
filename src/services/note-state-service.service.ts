@@ -25,12 +25,8 @@ export class NoteStateServiceService {
       }));
   }
 
-  updateNote(note: Partial<Note> & { id: string }) {
-    this.notes.set(note.id, {
-        ...this.getNoteByColor(note.id),
-        ...note
-      }
-    );
+  setNote(note: Note) {
+    this.notes.set(note.id, note);
   }
 
   getNoteByColor(id: ColorName): Note {
