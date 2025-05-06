@@ -7,4 +7,5 @@
 .note-editor {
   flex-grow: 1; /* Make the editor take up the remaining vertical space */
   overflow: auto; /* Add scroll if the content of the editor overflows */
+  -webkit-overflow-scrolling: touch;
 }

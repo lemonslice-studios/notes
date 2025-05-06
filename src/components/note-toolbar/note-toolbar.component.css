@@ -9,11 +9,11 @@
 }
 
 .note-toolbar {
-  -webkit-app-region: drag
+  -webkit-app-region: drag;
 }
 
 .note-icon {
-  -webkit-app-region: no-drag
+  -webkit-app-region: no-drag;
 }
 
 /* we're using these colors for the notes

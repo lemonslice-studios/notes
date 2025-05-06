@@ -5,7 +5,9 @@
 }
 
 html, body {
-  height: 100%;
+  overscroll-behavior: none; /* Prevent scrolling behavior from propagating across boundaries */
+  overflow: hidden; /* Prevent the body from scrolling */
+  height: 100%; /* Ensure it covers the entire screen */
 }
 
 body {
@@ -38,6 +40,3 @@ body {
   --orange-light: #ffe5ba;
   --orange-dark: #fec666;
 }
-
-
-
