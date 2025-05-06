@@ -2,7 +2,6 @@ import {Component} from '@angular/core';
 import {NoteToolbarComponent} from '../components/note-toolbar/note-toolbar.component';
 import {NoteEditorComponent} from '../components/note-editor/note-editor.component';
 import {ColorName, Names, Note} from '../models/note.model';
-import {NoteStateServiceService} from '../services/note-state-service.service';
 import {NoteLocalStorageService} from '../services/note-local-storage.service';
 
 
@@ -16,20 +15,10 @@ import {NoteLocalStorageService} from '../services/note-local-storage.service';
   styleUrl: './app.component.css'
 })
 export class AppComponent {
-  title = 'Six Notes';
-
   note: Note;
 
-  constructor(public state: NoteStateServiceService,
-              public storage: NoteLocalStorageService) {
-    this.reloadAllNotes();
-    this.note = state.getNoteByColor(ColorName.Pink);
-  }
-
-  reloadAllNotes() {
-    for (const name of Names) {
-      this.state.setNote(this.storage.loadNote(name));
-    }
+  constructor(public storage: NoteLocalStorageService) {
+    this.note = this.storage.loadNote(Names[0]);
   }
 
   onNoteSwitched($event: ColorName) {
@@ -38,7 +27,7 @@ export class AppComponent {
     this.storage.saveNote(this.note);
 
     // get new note
-    this.note = this.state.getNoteByColor($event);
+    this.note = this.storage.loadNote($event);
   }
 
   private saveNoteTimer: any = null; // Store the reference to the active timer
