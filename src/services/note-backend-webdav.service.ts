@@ -1,6 +1,7 @@
 import {Injectable} from '@angular/core';
 import {createClient, WebDAVClient} from 'webdav';
 import {ColorName, Note} from '../models/note.model';
+import {SettingsConfig} from '../models/settings.config';
 
 
 // // Delete a note
@@ -14,19 +15,26 @@ import {ColorName, Note} from '../models/note.model';
 })
 export class NoteBackendWebdavService {
 
-  client: WebDAVClient;
+  client?: WebDAVClient;
 
   constructor() {
     // Create a WebDAV client
-    this.client = createClient('https://webdav.mountmerlin.com/6notes', {
-      username: 'olifink',
-      password: 'lnxMargo2010',
+
+  }
+
+  init(config: SettingsConfig) {
+    this.client = createClient(config.remoteServer, {
+      username: config.username,
+      password: config.password,
     });
   }
 
-
   // Save or update a note
   async saveNoteWebDAV(note: Note) {
+    if (!this.client) {
+      console.log('WebDAV client not initialized.');
+      return;
+    }
     await this.client.putFileContents(`${note.id}.txt`, note.content, {overwrite: true});
     console.log('Note stored remotely:', note.id
     );
@@ -35,6 +43,10 @@ export class NoteBackendWebdavService {
 
   // Retrieve a note
   async loadNoteWebDAV(id: ColorName): Promise<Note> {
+    if (!this.client) {
+      console.log('WebDAV client not initialized.');
+      return {} as Note;
+    }
     const content = await this.client.getFileContents(`${id}.txt`, {format: 'text'});
     console.log('Note content:', content.toString());
     return {

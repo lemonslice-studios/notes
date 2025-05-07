@@ -6,6 +6,7 @@ import {NoteLocalStorageService} from '../services/note-local-storage.service';
 import {ColorName, Names, Note} from '../models/note.model';
 import {SettingsData} from '../models/settings.config';
 import {SettingsLocalStorageService} from '../services/settings-local-storage.service';
+import {NoteBackendWebdavService} from '../services/note-backend-webdav.service';
 
 @Component({
   selector: 'app-root',
@@ -21,11 +22,14 @@ export class AppComponent {
   note: Note;
   config: SettingsData;
   isSidePanelOpen = false;
+  syncRemote = false;
 
   constructor(public storage: NoteLocalStorageService,
-              public settings: SettingsLocalStorageService,) {
+              public settings: SettingsLocalStorageService,
+              public remote: NoteBackendWebdavService) {
     this.note = this.storage.loadNote(Names[0]);
     this.config = this.settings.loadSettings();
+    this.initRemoteServer();
   }
 
   toggleSidePanel() {
@@ -44,8 +48,16 @@ export class AppComponent {
   }
 
   onNoteSwitched($event: ColorName) {
-    console.log('Note switched: ', $event);
+    console.log("note switched: " + $event);
+    // store current note
     this.storage.saveNote(this.note);
+
+    // save to backend
+    if (this.syncRemote) {
+      this.remote.saveNoteWebDAV(this.note);
+    }
+
+    // get new note
     this.note = this.storage.loadNote($event);
   }
 
@@ -66,5 +78,13 @@ export class AppComponent {
     console.log('Settings changed:', $event);
     this.config = $event;
     this.settings.saveSettings(this.config);
+    this.initRemoteServer();
+  }
+
+  initRemoteServer() {
+    if (this.syncRemote) {
+      this.remote.init(this.config.webdav);
+      console.log("remote sync enabled");
+    }
   }
 }
