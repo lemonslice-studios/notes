@@ -1,0 +1,21 @@
+<h2 mat-dialog-title>Settings</h2>
+<mat-dialog-content>
+  <mat-tab-group>
+    <mat-tab label="General">
+      <!-- General settings content will go here -->
+      <div class="tab-content">
+        <p>General settings will be implemented here.</p>
+      </div>
+    </mat-tab>
+    <mat-tab label="Remote">
+      <!-- Remote settings content will go here -->
+      <div class="tab-content">
+        <p>Remote settings will be implemented here.</p>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancelClick()">Cancel</button>
+  <button mat-button cdkFocusInitial color="primary" (click)="onOkClick()">OK</button>
+</mat-dialog-actions>
