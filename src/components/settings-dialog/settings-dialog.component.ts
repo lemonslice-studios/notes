@@ -11,6 +11,7 @@ import {MatTabsModule} from '@angular/material/tabs';
 import {MatButtonModule} from '@angular/material/button';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
+import {MatCheckboxModule} from '@angular/material/checkbox';
 import {CommonModule} from '@angular/common';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {SettingsConfig, SettingsData} from '../../models/settings.config';
@@ -28,6 +29,7 @@ import {SettingsConfig, SettingsData} from '../../models/settings.config';
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    MatCheckboxModule,
     ReactiveFormsModule
   ],
   templateUrl: './settings-dialog.component.html',
@@ -35,6 +37,7 @@ import {SettingsConfig, SettingsData} from '../../models/settings.config';
 })
 export class SettingsDialogComponent implements OnInit {
   webdavForm!: FormGroup;
+  syncWithRemote: boolean = false;
 
   constructor(
     public dialogRef: MatDialogRef<SettingsDialogComponent>,
@@ -54,10 +57,13 @@ export class SettingsDialogComponent implements OnInit {
     // Use data from config if available
     const webdavConfig = this.data && this.data.webdav ? this.data.webdav : defaultValues;
 
+    // Initialize syncWithRemote from data or default to false
+    this.syncWithRemote = this.data && this.data.syncWithRemote !== undefined ? this.data.syncWithRemote : false;
+
     this.webdavForm = this.fb.group({
-      remoteServer: [webdavConfig.remoteServer || '', [Validators.required, Validators.pattern('https?://.*')]],
-      username: [webdavConfig.username || '', Validators.required],
-      password: [webdavConfig.password || '', Validators.required]
+      remoteServer: [webdavConfig.remoteServer || '', [Validators.pattern('https?://.*')]],
+      username: [webdavConfig.username || ''],
+      password: [webdavConfig.password || '']
     });
   }
 
@@ -68,6 +74,7 @@ export class SettingsDialogComponent implements OnInit {
   onOkClick(): void {
     if (this.webdavForm.valid) {
       const formData: SettingsData = {
+        syncWithRemote: this.syncWithRemote,
         webdav: this.webdavForm.value as SettingsConfig
       };
       this.dialogRef.close(formData);
@@ -76,5 +83,9 @@ export class SettingsDialogComponent implements OnInit {
 
   get webdavFormData(): SettingsConfig {
     return this.webdavForm.value as SettingsConfig;
+  }
+
+  onSyncWithRemoteChange(event: any): void {
+    this.syncWithRemote = event.checked;
   }
 }

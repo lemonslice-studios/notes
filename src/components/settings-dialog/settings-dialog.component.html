@@ -2,12 +2,16 @@
 <mat-dialog-content>
   <mat-tab-group>
     <mat-tab label="General">
-      <!-- General settings content will go here -->
       <div class="tab-content">
-        <p>General settings will be implemented here.</p>
+        <h3>General Settings</h3>
+        <div class="general-settings">
+          <mat-checkbox [checked]="syncWithRemote" (change)="onSyncWithRemoteChange($event)">
+            Synchronize with Remote
+          </mat-checkbox>
+        </div>
       </div>
     </mat-tab>
-    <mat-tab label="Remote">
+    <mat-tab label="Remote" [disabled]="!syncWithRemote">
       <div class="tab-content">
         <h3>WebDAV Configuration</h3>
         <form [formGroup]="webdavForm" class="webdav-form">

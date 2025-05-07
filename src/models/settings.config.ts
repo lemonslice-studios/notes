@@ -5,5 +5,6 @@ export interface SettingsConfig {
 }
 
 export interface SettingsData {
+    syncWithRemote: boolean;
     webdav: SettingsConfig;
 }
