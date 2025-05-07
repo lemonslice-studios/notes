@@ -3,6 +3,7 @@ import {NoteToolbarComponent} from '../components/note-toolbar/note-toolbar.comp
 import {NoteEditorComponent} from '../components/note-editor/note-editor.component';
 import {ColorName, Names, Note} from '../models/note.model';
 import {NoteLocalStorageService} from '../services/note-local-storage.service';
+import {NoteBackendWebdavService} from '../services/note-backend-webdav.service';
 
 
 @Component({
@@ -17,7 +18,8 @@ import {NoteLocalStorageService} from '../services/note-local-storage.service';
 export class AppComponent {
   note: Note;
 
-  constructor(public storage: NoteLocalStorageService) {
+  constructor(public storage: NoteLocalStorageService,
+              public remote: NoteBackendWebdavService) {
     this.note = this.storage.loadNote(Names[0]);
   }
 
@@ -25,6 +27,9 @@ export class AppComponent {
     console.log("note switched: " + $event);
     // store current note
     this.storage.saveNote(this.note);
+
+    // save to backend
+    this.remote.saveNoteWebDAV(this.note);
 
     // get new note
     this.note = this.storage.loadNote($event);
