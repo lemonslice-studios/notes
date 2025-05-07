@@ -6,6 +6,8 @@
   <div class="content-container">
     <app-side-panel class="side-panel"
                     [color]="note.id"
+                    [config]="config"
+                    (settingsChanged)="onSettingsChanged($event)"
                     [class.side-panel-open]="isSidePanelOpen">
     </app-side-panel>
     <div class="main-content">

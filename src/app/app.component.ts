@@ -61,4 +61,10 @@ export class AppComponent {
       console.log('Note saved after debounce.');
     }, 2000);
   }
+
+  onSettingsChanged($event: SettingsData) {
+    console.log('Settings changed:', $event);
+    this.config = $event;
+    this.settings.saveSettings(this.config);
+  }
 }

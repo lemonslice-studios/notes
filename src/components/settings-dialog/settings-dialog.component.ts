@@ -1,5 +1,6 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, Inject, OnInit} from '@angular/core';
 import {
+  MAT_DIALOG_DATA,
   MatDialogActions,
   MatDialogContent,
   MatDialogModule,
@@ -37,15 +38,26 @@ export class SettingsDialogComponent implements OnInit {
 
   constructor(
     public dialogRef: MatDialogRef<SettingsDialogComponent>,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    @Inject(MAT_DIALOG_DATA) public data: SettingsData
   ) {
   }
 
   ngOnInit(): void {
+    // Initialize with default empty values
+    const defaultValues = {
+      remoteServer: '',
+      username: '',
+      password: ''
+    };
+
+    // Use data from config if available
+    const webdavConfig = this.data && this.data.webdav ? this.data.webdav : defaultValues;
+
     this.webdavForm = this.fb.group({
-      remoteServer: ['', [Validators.required, Validators.pattern('https?://.*')]],
-      username: ['', Validators.required],
-      password: ['', Validators.required]
+      remoteServer: [webdavConfig.remoteServer || '', [Validators.required, Validators.pattern('https?://.*')]],
+      username: [webdavConfig.username || '', Validators.required],
+      password: [webdavConfig.password || '', Validators.required]
     });
   }
 
