@@ -4,6 +4,8 @@ import {NoteEditorComponent} from '../components/note-editor/note-editor.compone
 import {SidePanelComponent} from '../components/side-panel/side-panel.component';
 import {NoteLocalStorageService} from '../services/note-local-storage.service';
 import {ColorName, Names, Note} from '../models/note.model';
+import {SettingsData} from '../models/settings.config';
+import {SettingsLocalStorageService} from '../services/settings-local-storage.service';
 
 @Component({
   selector: 'app-root',
@@ -17,10 +19,13 @@ import {ColorName, Names, Note} from '../models/note.model';
 })
 export class AppComponent {
   note: Note;
+  config: SettingsData;
   isSidePanelOpen = false;
 
-  constructor(public storage: NoteLocalStorageService) {
+  constructor(public storage: NoteLocalStorageService,
+              public settings: SettingsLocalStorageService,) {
     this.note = this.storage.loadNote(Names[0]);
+    this.config = this.settings.loadSettings();
   }
 
   toggleSidePanel() {

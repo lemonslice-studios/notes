@@ -15,6 +15,6 @@ export class SettingsLocalStorageService {
 
   loadSettings(): SettingsData {
     const settings = localStorage.getItem('settings');
-    return settings ? JSON.parse(settings) : null;
+    return settings ? JSON.parse(settings) : {};
   }
 }
