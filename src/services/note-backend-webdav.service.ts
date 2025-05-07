@@ -22,11 +22,18 @@ export class NoteBackendWebdavService {
 
   }
 
-  init(config: SettingsConfig) {
+  async init(config: SettingsConfig) {
     this.client = createClient(config.remoteServer, {
       username: config.username,
       password: config.password,
     });
+    try {
+      await this.client.putFileContents(`last_check`, new Date().toString(), {overwrite: true});
+      return true;
+    } catch (error) {
+      console.log('Error while initializing WebDAV client:', error);
+      return false;
+    }
   }
 
   // Save or update a note
@@ -47,11 +54,19 @@ export class NoteBackendWebdavService {
       console.log('WebDAV client not initialized.');
       return {} as Note;
     }
-    const content = await this.client.getFileContents(`${id}.txt`, {format: 'text'});
-    console.log('Note content:', content.toString());
-    return {
-      id: id,
-      content: content.toString()
-    };
+    try {
+      const content = await this.client.getFileContents(`${id}.txt`, {format: 'text'});
+      console.log('Note content:', content.toString());
+      return {
+        id: id,
+        content: content.toString()
+      };
+    } catch (error) {
+      console.log('Note not found on remote:', id);
+      return {
+        id: id,
+        content: ''
+      };
+    }
   }
 }

@@ -1,4 +1,4 @@
-import {Component, HostListener} from '@angular/core';
+import {Component, HostListener, inject} from '@angular/core';
 import {NoteToolbarComponent} from '../components/note-toolbar/note-toolbar.component';
 import {NoteEditorComponent} from '../components/note-editor/note-editor.component';
 import {SidePanelComponent} from '../components/side-panel/side-panel.component';
@@ -7,6 +7,7 @@ import {ColorName, Names, Note} from '../models/note.model';
 import {SettingsData} from '../models/settings.config';
 import {SettingsLocalStorageService} from '../services/settings-local-storage.service';
 import {NoteBackendWebdavService} from '../services/note-backend-webdav.service';
+import {MatSnackBar} from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-root',
@@ -22,6 +23,9 @@ export class AppComponent {
   note: Note;
   config: SettingsData;
   isSidePanelOpen = false;
+  private snackBar = inject(MatSnackBar);
+  private saveNoteTimer: any = null;
+  private syncNoteTimer: any = null;
 
   constructor(public storage: NoteLocalStorageService,
               public settings: SettingsLocalStorageService,
@@ -73,17 +77,25 @@ export class AppComponent {
     }
   }
 
-  private saveNoteTimer: any = null;
 
   onNoteChange($event: ColorName) {
     if (this.saveNoteTimer) {
       clearTimeout(this.saveNoteTimer);
+    }
+    if (this.syncNoteTimer) {
+      clearTimeout(this.syncNoteTimer);
     }
 
     this.saveNoteTimer = setTimeout(() => {
       this.storage.saveNote(this.note);
       console.log('Note saved after debounce.');
     }, 2000);
+
+    this.syncNoteTimer = setTimeout(() => {
+      if (this.config.syncWithRemote) {
+        this.remote.saveNoteWebDAV(this.note);
+      }
+    }, 10000);
   }
 
   onSettingsChanged($event: SettingsData) {
@@ -93,9 +105,17 @@ export class AppComponent {
     this.initRemoteServer();
   }
 
-  initRemoteServer() {
+  async initRemoteServer() {
     if (this.config.syncWithRemote && this.config.webdav) {
-      this.remote.init(this.config.webdav);
+
+      const success = await this.remote.init(this.config.webdav);
+      if (!success) {
+        this.snackBar.open('Problem with Remote Server. Sync disabled.', 'OK', {});
+        this.config.syncWithRemote = false;
+        this.onSettingsChanged(this.config);
+        return;
+      }
+      this.snackBar.open('Remote Server connected.', undefined, {duration: 1000});
       console.log("remote sync enabled");
     }
   }
