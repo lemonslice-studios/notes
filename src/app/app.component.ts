@@ -22,7 +22,6 @@ export class AppComponent {
   note: Note;
   config: SettingsData;
   isSidePanelOpen = false;
-  syncRemote = false;
 
   constructor(public storage: NoteLocalStorageService,
               public settings: SettingsLocalStorageService,
@@ -51,14 +50,27 @@ export class AppComponent {
     console.log("note switched: " + $event);
     // store current note
     this.storage.saveNote(this.note);
+    console.log("note stored after switch: " + $event);
 
-    // save to backend
-    if (this.syncRemote) {
+    // save to remote
+    if (this.config.syncWithRemote) {
       this.remote.saveNoteWebDAV(this.note);
     }
 
     // get new note
     this.note = this.storage.loadNote($event);
+
+    // check remote
+    if (this.config.syncWithRemote) {
+      this.remote.loadNoteWebDAV($event).then(note => {
+        if (this.note.content != note.content) {
+          // just append local texts to remote
+          note.content = this.note.content + "\n" + note.content;
+          console.log("merged local and remote texts");
+        }
+        this.note = note;
+      });
+    }
   }
 
   private saveNoteTimer: any = null;
@@ -82,7 +94,7 @@ export class AppComponent {
   }
 
   initRemoteServer() {
-    if (this.syncRemote) {
+    if (this.config.syncWithRemote && this.config.webdav) {
       this.remote.init(this.config.webdav);
       console.log("remote sync enabled");
     }
