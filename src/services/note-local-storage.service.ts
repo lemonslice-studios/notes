@@ -21,4 +21,5 @@ export class NoteLocalStorageService {
       content: content || '',
     };
   }
+
 }

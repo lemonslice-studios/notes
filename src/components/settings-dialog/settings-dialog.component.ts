@@ -12,16 +12,7 @@ import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
 import {CommonModule} from '@angular/common';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-
-export interface WebdavConfig {
-  remoteServer: string;
-  username: string;
-  password: string;
-}
-
-export interface SettingsData {
-  webdav: WebdavConfig;
-}
+import {SettingsConfig, SettingsData} from '../../models/settings.config';
 
 @Component({
   selector: 'app-settings-dialog',
@@ -65,13 +56,13 @@ export class SettingsDialogComponent implements OnInit {
   onOkClick(): void {
     if (this.webdavForm.valid) {
       const formData: SettingsData = {
-        webdav: this.webdavForm.value as WebdavConfig
+        webdav: this.webdavForm.value as SettingsConfig
       };
       this.dialogRef.close(formData);
     }
   }
 
-  get webdavFormData(): WebdavConfig {
-    return this.webdavForm.value as WebdavConfig;
+  get webdavFormData(): SettingsConfig {
+    return this.webdavForm.value as SettingsConfig;
   }
 }
