@@ -3,22 +3,29 @@ import {NoteToolbarComponent} from '../components/note-toolbar/note-toolbar.comp
 import {NoteEditorComponent} from '../components/note-editor/note-editor.component';
 import {ColorName, Names, Note} from '../models/note.model';
 import {NoteLocalStorageService} from '../services/note-local-storage.service';
+import {SidePanelComponent} from '../components/side-panel/side-panel.component';
 
 
 @Component({
   selector: 'app-root',
   imports: [
     NoteToolbarComponent,
-    NoteEditorComponent
+    NoteEditorComponent,
+    SidePanelComponent
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
 export class AppComponent {
   note: Note;
+  isSidePanelOpen = false;
 
   constructor(public storage: NoteLocalStorageService) {
     this.note = this.storage.loadNote(Names[0]);
+  }
+
+  toggleSidePanel() {
+    this.isSidePanelOpen = !this.isSidePanelOpen;
   }
 
   onNoteSwitched($event: ColorName) {

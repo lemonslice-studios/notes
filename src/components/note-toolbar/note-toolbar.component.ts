@@ -16,9 +16,14 @@ import {MatIcon} from '@angular/material/icon';
 })
 export class NoteToolbarComponent {
   noteSwitched = output<ColorName>();
+  menuClicked = output<void>();
   note = model.required<Note>();
 
   constructor() {
+  }
+
+  onMenuClick() {
+    this.menuClicked.emit();
   }
 
   protected readonly Names = Names;

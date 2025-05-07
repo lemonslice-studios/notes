@@ -1,9 +1,16 @@
 <div class="app-container">
   <app-note-toolbar class="note-toolbar"
                     [note]="note"
-                    (noteSwitched)="onNoteSwitched( $event )"/>
-  <app-note-editor class="note-editor"
-                   [note]="note"
-                   (noteChanged)="onNoteChange( $event )"
-  />
+                    (noteSwitched)="onNoteSwitched($event)"
+                    (menuClicked)="toggleSidePanel()"/>
+  <div class="content-container">
+    <app-side-panel class="side-panel" [class.side-panel-open]="isSidePanelOpen"></app-side-panel>
+    <div class="main-content">
+
+      <app-note-editor class="note-editor"
+                       [note]="note"
+                       (noteChanged)="onNoteChange($event)"
+      />
+    </div>
+  </div>
 </div>
