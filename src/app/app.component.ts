@@ -65,18 +65,22 @@ export class AppComponent {
     this.note = this.storage.loadNote($event);
 
     // check remote
+    this.loadAndSyncNote($event);
+  }
+
+
+  private loadAndSyncNote($event: ColorName) {
     if (this.config.syncWithRemote) {
       this.remote.loadNoteWebDAV($event).then(note => {
         if (this.note.content != note.content) {
           // just append local texts to remote
-          note.content = this.note.content + "\n" + note.content;
+          note.content = note.content + "\n" + this.note.content;
           console.log("merged local and remote texts");
         }
         this.note = note;
       });
     }
   }
-
 
   onNoteChange($event: ColorName) {
     if (this.saveNoteTimer) {
@@ -117,6 +121,7 @@ export class AppComponent {
       }
       this.snackBar.open('Remote Server connected.', undefined, {duration: 1000});
       console.log("remote sync enabled");
+      this.loadAndSyncNote(this.note.id);
     }
   }
 }
