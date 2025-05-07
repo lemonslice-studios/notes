@@ -1,0 +1,48 @@
+<h2 mat-dialog-title>Settings</h2>
+<mat-dialog-content>
+  <mat-tab-group>
+    <mat-tab label="General">
+      <!-- General settings content will go here -->
+      <div class="tab-content">
+        <p>General settings will be implemented here.</p>
+      </div>
+    </mat-tab>
+    <mat-tab label="Remote">
+      <div class="tab-content">
+        <h3>WebDAV Configuration</h3>
+        <form [formGroup]="webdavForm" class="webdav-form">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Remote Server</mat-label>
+            <input matInput formControlName="remoteServer" placeholder="https://example.com/webdav" type="url">
+            <mat-error *ngIf="webdavForm.get('remoteServer')?.hasError('required')">
+              Remote server URL is required
+            </mat-error>
+            <mat-error *ngIf="webdavForm.get('remoteServer')?.hasError('pattern')">
+              Please enter a valid URL (starting with http:// or https://)
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Username</mat-label>
+            <input matInput formControlName="username" placeholder="Username">
+            <mat-error *ngIf="webdavForm.get('username')?.hasError('required')">
+              Username is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Password</mat-label>
+            <input matInput formControlName="password" placeholder="Password" type="password">
+            <mat-error *ngIf="webdavForm.get('password')?.hasError('required')">
+              Password is required
+            </mat-error>
+          </mat-form-field>
+        </form>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancelClick()">Cancel</button>
+  <button mat-button cdkFocusInitial color="primary" (click)="onOkClick()">OK</button>
+</mat-dialog-actions>

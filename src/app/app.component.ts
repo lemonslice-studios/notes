@@ -1,53 +1,70 @@
-import {Component} from '@angular/core';
+import {Component, HostListener} from '@angular/core';
 import {NoteToolbarComponent} from '../components/note-toolbar/note-toolbar.component';
 import {NoteEditorComponent} from '../components/note-editor/note-editor.component';
-import {ColorName, Names, Note} from '../models/note.model';
+import {SidePanelComponent} from '../components/side-panel/side-panel.component';
 import {NoteLocalStorageService} from '../services/note-local-storage.service';
-import {NoteBackendWebdavService} from '../services/note-backend-webdav.service';
-
+import {ColorName, Names, Note} from '../models/note.model';
+import {SettingsData} from '../models/settings.config';
+import {SettingsLocalStorageService} from '../services/settings-local-storage.service';
 
 @Component({
   selector: 'app-root',
   imports: [
     NoteToolbarComponent,
-    NoteEditorComponent
+    NoteEditorComponent,
+    SidePanelComponent
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
 export class AppComponent {
   note: Note;
+  config: SettingsData;
+  isSidePanelOpen = false;
 
   constructor(public storage: NoteLocalStorageService,
-              public remote: NoteBackendWebdavService) {
+              public settings: SettingsLocalStorageService,) {
     this.note = this.storage.loadNote(Names[0]);
+    this.config = this.settings.loadSettings();
+  }
+
+  toggleSidePanel() {
+    this.isSidePanelOpen = !this.isSidePanelOpen;
+  }
+
+  // Listen for global clicks on the document
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+
+    // Check if the click is outside the side-panel
+    if (this.isSidePanelOpen && !target.closest('.side-panel') && !target.closest('.note-toolbar')) {
+      this.isSidePanelOpen = false; // Close the side-panel
+    }
   }
 
   onNoteSwitched($event: ColorName) {
-    console.log("note switched: " + $event);
-    // store current note
+    console.log('Note switched: ', $event);
     this.storage.saveNote(this.note);
-
-    // save to backend
-    this.remote.saveNoteWebDAV(this.note);
-
-    // get new note
     this.note = this.storage.loadNote($event);
   }
 
-  private saveNoteTimer: any = null; // Store the reference to the active timer
+  private saveNoteTimer: any = null;
 
   onNoteChange($event: ColorName) {
-    // Clear any existing timer before setting a new one
     if (this.saveNoteTimer) {
       clearTimeout(this.saveNoteTimer);
     }
 
-    // Set a new timer to delay the save
     this.saveNoteTimer = setTimeout(() => {
       this.storage.saveNote(this.note);
-      console.log("Note saved after debounce.");
-    }, 2000); // 2 seconds delay
+      console.log('Note saved after debounce.');
+    }, 2000);
   }
 
+  onSettingsChanged($event: SettingsData) {
+    console.log('Settings changed:', $event);
+    this.config = $event;
+    this.settings.saveSettings(this.config);
+  }
 }

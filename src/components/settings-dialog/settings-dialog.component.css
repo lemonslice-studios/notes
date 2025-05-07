@@ -1,0 +1,29 @@
+.tab-content {
+  padding: 16px;
+  min-height: 200px;
+}
+
+mat-dialog-content {
+  min-width: 400px;
+}
+
+mat-dialog-actions {
+  padding: 8px 24px;
+}
+
+.webdav-form {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+h3 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  color: rgba(0, 0, 0, 0.87);
+}

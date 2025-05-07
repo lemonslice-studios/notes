@@ -1,7 +1,34 @@
 .app-container {
   display: flex;
-  flex-direction: column; /* Stack toolbar and editor vertically */
+  flex-direction: column;
   height: 100vh; /* Make the container take up the full viewport height */
+}
+
+.content-container {
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  width: 100%;
+}
+
+.side-panel {
+  position: absolute;
+  left: -250px; /* Initially hidden off-screen */
+  height: 100%;
+  transition: left 0.3s ease;
+  z-index: 1000;
+}
+
+.side-panel-open {
+  left: 0; /* Visible when open */
 }
 
 .note-editor {
