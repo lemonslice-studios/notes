@@ -1,7 +1,6 @@
 .side-panel-container {
   width: 250px;
   height: 100%;
-  background-color: white;
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
   overflow-y: auto;
   transition: transform 0.3s ease;
@@ -19,4 +18,29 @@ mat-list-item:hover {
 
 mat-icon {
   margin-right: 16px;
+}
+
+
+.panel-background-pink {
+  background-color: var(--pink-light);
+}
+
+.panel-background-blue {
+  background-color: var(--blue-light);
+}
+
+.panel-background-green {
+  background-color: var(--green-light);
+}
+
+.panel-background-yellow {
+  background-color: var(--yellow-light);
+}
+
+.panel-background-purple {
+  background-color: var(--purple-light);
+}
+
+.panel-background-orange {
+  background-color: var(--orange-light);
 }

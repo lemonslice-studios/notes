@@ -4,7 +4,10 @@
                     (noteSwitched)="onNoteSwitched($event)"
                     (menuClicked)="toggleSidePanel()"/>
   <div class="content-container">
-    <app-side-panel class="side-panel" [class.side-panel-open]="isSidePanelOpen"></app-side-panel>
+    <app-side-panel class="side-panel"
+                    [color]="note.id"
+                    [class.side-panel-open]="isSidePanelOpen">
+    </app-side-panel>
     <div class="main-content">
 
       <app-note-editor class="note-editor"
