@@ -4,12 +4,6 @@ import {ColorName, Note} from '../models/note.model';
 import {SettingsConfig} from '../models/settings.config';
 
 
-// // Delete a note
-// async function deleteNoteWebDAV(noteName) {
-//   await client.deleteFile(noteName);
-//   console.log('Note deleted:', noteName);
-// }
-
 @Injectable({
   providedIn: 'root'
 })
@@ -18,8 +12,6 @@ export class NoteBackendWebdavService {
   client?: WebDAVClient;
 
   constructor() {
-    // Create a WebDAV client
-
   }
 
   async init(config: SettingsConfig) {
@@ -54,19 +46,11 @@ export class NoteBackendWebdavService {
       console.log('WebDAV client not initialized.');
       return {} as Note;
     }
-    try {
-      const content = await this.client.getFileContents(`${id}.txt`, {format: 'text'});
-      console.log('Note content:', content.toString());
-      return {
-        id: id,
-        content: content.toString()
-      };
-    } catch (error) {
-      console.log('Note not found on remote:', id);
-      return {
-        id: id,
-        content: ''
-      };
-    }
+    const content = await this.client.getFileContents(`${id}.txt`, {format: 'text'});
+    console.log('Note content:', content.toString());
+    return {
+      id: id,
+      content: content.toString()
+    };
   }
 }

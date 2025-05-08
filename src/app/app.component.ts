@@ -72,12 +72,22 @@ export class AppComponent {
   private loadAndSyncNote($event: ColorName) {
     if (this.config.syncWithRemote) {
       this.remote.loadNoteWebDAV($event).then(note => {
-        if (!note.content.includes(this.note.content)) {
-          // just append local texts to remote
-          note.content = note.content + "\n--local--\n" + this.note.content;
-          console.log("merged local and remote texts");
+        if (this.note.content.includes(note.content)) {
+          console.log("local includes remote. keeping local as is.");
+          return;
         }
-        this.note = note;
+        if (note.content.includes(this.note.content)) {
+          console.log("remote includes local. keeping remote.");
+          this.note = note;
+          this.onNoteChange($event);
+          return;
+        }
+        console.log("remote and local don't include each other. merging.");
+        note.content = note.content + "\n--local--\n" + this.note.content;
+        console.log("merged local and remote texts");
+        this.onNoteChange($event);
+      }, error => {
+        this.handleRemoteSyncError();
       });
     }
   }
@@ -114,14 +124,18 @@ export class AppComponent {
 
       const success = await this.remote.init(this.config.webdav);
       if (!success) {
-        this.snackBar.open('Problem with Remote Server. Sync disabled.', 'OK', {});
-        this.config.syncWithRemote = false;
-        this.onSettingsChanged(this.config);
+        this.handleRemoteSyncError();
         return;
       }
       this.snackBar.open('Remote Server connected.', undefined, {duration: 1000});
       console.log("remote sync enabled");
       this.loadAndSyncNote(this.note.id);
     }
+  }
+
+  private handleRemoteSyncError() {
+    this.snackBar.open('Problem with Remote Server. Sync turned off.', 'OK', {});
+    this.config.syncWithRemote = false;
+    this.onSettingsChanged(this.config);
   }
 }
