@@ -58,7 +58,11 @@ export class AppComponent {
 
     // save to remote
     if (this.config.syncWithRemote) {
-      this.remote.saveNoteWebDAV(this.note);
+      try {
+        this.remote.saveNoteWebDAV(this.note);
+      } catch (e) {
+        this.handleRemoteError()
+      }
     }
 
     // get new note
@@ -83,11 +87,13 @@ export class AppComponent {
           return;
         }
         console.log("remote and local don't include each other. merging.");
+        console.log("local " + this.note.content);
+        console.log("remote " + note.content);
         note.content = note.content + "\n--local--\n" + this.note.content;
         console.log("merged local and remote texts");
         this.onNoteChange($event);
       }, error => {
-        this.handleRemoteSyncError();
+        this.handleRemoteError();
       });
     }
   }
@@ -124,7 +130,7 @@ export class AppComponent {
 
       const success = await this.remote.init(this.config.webdav);
       if (!success) {
-        this.handleRemoteSyncError();
+        this.handleRemoteError();
         return;
       }
       this.snackBar.open('Remote Server connected.', undefined, {duration: 1000});
@@ -133,8 +139,8 @@ export class AppComponent {
     }
   }
 
-  private handleRemoteSyncError() {
-    this.snackBar.open('Problem with Remote Server. Sync turned off.', 'OK', {});
+  private handleRemoteError() {
+    this.snackBar.open('Problem with Remote Server. Sync disabled.', 'OK', {});
     this.config.syncWithRemote = false;
     this.onSettingsChanged(this.config);
   }
