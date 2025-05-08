@@ -72,9 +72,9 @@ export class AppComponent {
   private loadAndSyncNote($event: ColorName) {
     if (this.config.syncWithRemote) {
       this.remote.loadNoteWebDAV($event).then(note => {
-        if (this.note.content != note.content) {
+        if (!note.content.includes(this.note.content)) {
           // just append local texts to remote
-          note.content = note.content + "\n" + this.note.content;
+          note.content = note.content + "\n--local--\n" + this.note.content;
           console.log("merged local and remote texts");
         }
         this.note = note;
