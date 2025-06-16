@@ -1,10 +1,12 @@
 {
   "name": "Six Notes",
-  "short_name": "6notes",
+  "short_name": "six-notes",
   "theme_color": "#FFD1DC",
   "background_color": "#FFD1DC",
   "display": "standalone",
-  "display_override": ["window-controls-overlay"],  // Enable Window Controls Overlay
+  "display_override": [
+    "window-controls-overlay"
+  ], // Enable Window Controls Overlay
   "scope": "./",
   "start_url": "./",
   "icons": [
