@@ -12,7 +12,7 @@ import {MatButtonModule} from '@angular/material/button';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
 import {MatCheckboxModule} from '@angular/material/checkbox';
-import {CommonModule} from '@angular/common';
+
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {SettingsConfig, SettingsData} from '../../models/settings.config';
 
@@ -20,7 +20,6 @@ import {SettingsConfig, SettingsData} from '../../models/settings.config';
   selector: 'app-settings-dialog',
   standalone: true,
   imports: [
-    CommonModule,
     MatDialogModule,
     MatDialogTitle,
     MatDialogContent,
@@ -31,7 +30,7 @@ import {SettingsConfig, SettingsData} from '../../models/settings.config';
     MatInputModule,
     MatCheckboxModule,
     ReactiveFormsModule
-  ],
+],
   templateUrl: './settings-dialog.component.html',
   styleUrl: './settings-dialog.component.css'
 })
