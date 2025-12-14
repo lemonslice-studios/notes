@@ -23,5 +23,11 @@ export const appConfig: ApplicationConfig = {
       measurementId: "G-4EK5WCVC69",
       // projectNumber: "531000036596", 
       // version: "2"
-    })), provideAuth(() => getAuth()), provideAnalytics(() => getAnalytics()), ScreenTrackingService, UserTrackingService, provideFirestore(() => getFirestore())]
+    })
+  ),
+  provideAuth(() => getAuth()),
+  provideAnalytics(() => getAnalytics()),
+    ScreenTrackingService,
+    UserTrackingService,
+  provideFirestore(() => getFirestore())]
 };
