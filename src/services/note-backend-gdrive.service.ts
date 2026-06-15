@@ -1,4 +1,4 @@
-import {Injectable} from '@angular/core';
+import {Injectable, NgZone} from '@angular/core';
 import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {firstValueFrom} from 'rxjs';
 import {ColorName, Note} from '../models/note.model';
@@ -15,10 +15,15 @@ export class NoteBackendGdriveService {
   private tokenClient?: any;
   private clientId = GOOGLE_CLIENT_ID;
   private fileIdMap = new Map<ColorName, string>();
+  private folderId?: string;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private zone: NgZone) {}
 
   async init(): Promise<boolean> {
+    if (this.tokenClient) {
+      return this.isAuthorized();
+    }
+
     // Check if google accounts client is available
     if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
       console.error('Google Identity Services SDK not loaded.');
@@ -30,12 +35,17 @@ export class NoteBackendGdriveService {
         client_id: this.clientId,
         scope: 'https://www.googleapis.com/auth/drive.file',
         callback: (tokenResponse: any) => {
-          if (tokenResponse && tokenResponse.access_token) {
-            this.accessToken = tokenResponse.access_token;
-            this.tokenExpiry = Date.now() + (tokenResponse.expires_in * 1000);
-            console.log('Google Drive authorized successfully.');
-            this.onAuthSuccess();
-          }
+          this.zone.run(() => {
+            if (tokenResponse && tokenResponse.access_token) {
+              this.accessToken = tokenResponse.access_token;
+              this.tokenExpiry = Date.now() + (tokenResponse.expires_in * 1000);
+              console.log('Google Drive authorized successfully.');
+              this.onAuthSuccess();
+            } else if (tokenResponse && tokenResponse.error) {
+              console.warn('Google Drive authorization error:', tokenResponse.error);
+              this.onAuthError(tokenResponse.error);
+            }
+          });
         }
       });
       
@@ -77,6 +87,14 @@ export class NoteBackendGdriveService {
     }
   }
 
+  private onAuthError(error: any) {
+    if (this.authErrorRejecter) {
+      this.authErrorRejecter(error);
+      this.authSuccessResolver = undefined;
+      this.authErrorRejecter = undefined;
+    }
+  }
+
   isAuthorized(): boolean {
     return !!this.accessToken && !!this.tokenExpiry && Date.now() < this.tokenExpiry;
   }
@@ -110,13 +128,43 @@ export class NoteBackendGdriveService {
     });
   }
 
+  private async getOrCreateFolderId(): Promise<string> {
+    if (this.folderId) {
+      return this.folderId;
+    }
+
+    const headers = await this.getHeaders();
+    
+    // 1. Search for existing folder
+    const searchUrl = `https://www.googleapis.com/drive/v3/files?q=name='SixNotes' and mimeType='application/vnd.google-apps.folder' and trashed=false&fields=files(id)`;
+    const searchRes = await firstValueFrom(this.http.get<any>(searchUrl, { headers }));
+    
+    if (searchRes && searchRes.files && searchRes.files.length > 0) {
+      this.folderId = searchRes.files[0].id;
+      return this.folderId!;
+    }
+
+    // 2. Create the folder if it doesn't exist
+    const createHeaders = headers.set('Content-Type', 'application/json');
+    const folderMetadata = {
+      name: 'SixNotes',
+      mimeType: 'application/vnd.google-apps.folder'
+    };
+    const folderRes = await firstValueFrom(
+      this.http.post<any>('https://www.googleapis.com/drive/v3/files', folderMetadata, { headers: createHeaders })
+    );
+    this.folderId = folderRes.id;
+    return this.folderId!;
+  }
+
   private async getFileId(id: ColorName): Promise<string | null> {
     if (this.fileIdMap.has(id)) {
       return this.fileIdMap.get(id) || null;
     }
     
+    const folderId = await this.getOrCreateFolderId();
     const headers = await this.getHeaders();
-    const url = `https://www.googleapis.com/drive/v3/files?q=name='${id}.txt' and trashed=false&fields=files(id)`;
+    const url = `https://www.googleapis.com/drive/v3/files?q=name='${id}.txt' and '${folderId}' in parents and trashed=false&fields=files(id)`;
     const response = await firstValueFrom(this.http.get<any>(url, { headers }));
     if (response && response.files && response.files.length > 0) {
       const fileId = response.files[0].id;
@@ -136,7 +184,7 @@ export class NoteBackendGdriveService {
         const updateHeaders = headers.set('Content-Type', 'text/plain');
         await firstValueFrom(
           this.http.patch(
-            `https://www.googleapis.com/drive/v3/files/${fileId}?uploadType=media`,
+            `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`,
             note.content,
             { headers: updateHeaders, responseType: 'text' }
           )
@@ -144,7 +192,12 @@ export class NoteBackendGdriveService {
         console.log(`Note ${note.id} updated on GDrive.`);
       } else {
         // Create new file
-        const metadata = { name: `${note.id}.txt`, mimeType: 'text/plain' };
+        const folderId = await this.getOrCreateFolderId();
+        const metadata = { 
+          name: `${note.id}.txt`, 
+          mimeType: 'text/plain',
+          parents: [folderId]
+        };
         const createHeaders = headers.set('Content-Type', 'application/json');
         const file = await firstValueFrom(
           this.http.post<any>(
@@ -162,7 +215,7 @@ export class NoteBackendGdriveService {
         const uploadHeaders = headers.set('Content-Type', 'text/plain');
         await firstValueFrom(
           this.http.patch(
-            `https://www.googleapis.com/drive/v3/files/${fileId}?uploadType=media`,
+            `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`,
             note.content,
             { headers: uploadHeaders, responseType: 'text' }
           )

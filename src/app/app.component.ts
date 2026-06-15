@@ -53,6 +53,17 @@ export class AppComponent {
 
   onNoteSwitched($event: ColorName) {
     console.log("note switched: " + $event);
+
+    // Clear active timers for the previous note to avoid redundant overwrites
+    if (this.saveNoteTimer) {
+      clearTimeout(this.saveNoteTimer);
+      this.saveNoteTimer = null;
+    }
+    if (this.syncNoteTimer) {
+      clearTimeout(this.syncNoteTimer);
+      this.syncNoteTimer = null;
+    }
+
     // store current note
     this.storage.saveNote(this.note);
     console.log("note stored after switch: " + $event);
@@ -74,27 +85,62 @@ export class AppComponent {
   }
 
 
-  private loadAndSyncNote($event: ColorName) {
+  private loadAndSyncNote(noteId: ColorName) {
     if (this.config.syncWithRemote) {
-      this.remote.loadNoteGDrive($event).then(note => {
-        if (this.note.content.includes(note.content)) {
-          console.log("local includes remote. keeping local as is.");
+      this.remote.loadNoteGDrive(noteId).then(remoteNote => {
+        // Prevent race condition: verify if the user is still viewing this note
+        if (this.note.id !== noteId) {
+          console.log(`Sync response for ${noteId} discarded because user switched to ${this.note.id}`);
           return;
         }
-        if (note.content.includes(this.note.content)) {
-          console.log("remote includes local. keeping remote.");
-          this.note = note;
-          this.onNoteChange($event);
+
+        const localContent = this.note.content;
+        const remoteContent = remoteNote.content;
+
+        if (localContent === remoteContent) {
+          console.log("Local and remote are in sync.");
           return;
         }
-        console.log("remote and local don't include each other. merging.");
-        console.log("local " + this.note.content);
-        console.log("remote " + note.content);
-        note.content = note.content + "\n--local--\n" + this.note.content;
-        console.log("merged local and remote texts");
-        this.onNoteChange($event);
+
+        // Case 1: Remote is empty, local has content -> push local to remote
+        if (!remoteContent && localContent) {
+          console.log("Remote is empty, uploading local content.");
+          this.remote.saveNoteGDrive(this.note);
+          return;
+        }
+
+        // Case 2: Local is empty, remote has content -> pull remote to local
+        if (!localContent && remoteContent) {
+          console.log("Local is empty, pulling remote content.");
+          this.note = remoteNote;
+          this.storage.saveNote(this.note);
+          return;
+        }
+
+        // Case 3: Both have content, local includes remote -> push local to remote
+        if (localContent.includes(remoteContent)) {
+          console.log("Local includes remote. Uploading local content.");
+          this.remote.saveNoteGDrive(this.note);
+          return;
+        }
+
+        // Case 4: Both have content, remote includes local -> pull remote to local
+        if (remoteContent.includes(localContent)) {
+          console.log("Remote includes local. Pulling remote content.");
+          this.note = remoteNote;
+          this.storage.saveNote(this.note);
+          return;
+        }
+
+        // Case 5: Conflict (neither includes the other) -> merge
+        console.log("Conflict detected: merging local and remote.");
+        this.note.content = remoteContent + "\n--merged-local-content--\n" + localContent;
+        this.storage.saveNote(this.note);
+        this.remote.saveNoteGDrive(this.note);
       }, error => {
-        this.handleRemoteError();
+        if (this.note.id === noteId) {
+          this.handleRemoteError();
+        }
       });
     }
   }
@@ -156,5 +202,40 @@ export class AppComponent {
     this.snackBar.open('Problem with Remote Server. Sync disabled.', 'OK', {});
     this.config.syncWithRemote = false;
     this.onSettingsChanged(this.config);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent) {
+    if ((event.ctrlKey || event.metaKey) && event.key === 's') {
+      event.preventDefault();
+      this.triggerManualSave();
+    }
+  }
+
+  triggerManualSave() {
+    console.log("Manual save triggered via Ctrl+S");
+    
+    if (this.saveNoteTimer) {
+      clearTimeout(this.saveNoteTimer);
+      this.saveNoteTimer = null;
+    }
+    if (this.syncNoteTimer) {
+      clearTimeout(this.syncNoteTimer);
+      this.syncNoteTimer = null;
+    }
+
+    this.storage.saveNote(this.note);
+    
+    if (this.config.syncWithRemote) {
+      this.snackBar.open('Saving and syncing with Google Drive...', undefined, { duration: 1000 });
+      this.remote.saveNoteGDrive(this.note).then(() => {
+        this.snackBar.open('Note synchronized successfully.', undefined, { duration: 1500 });
+      }).catch(err => {
+        console.error('Manual sync failed:', err);
+        this.snackBar.open('Sync failed. Please check connection.', 'OK');
+      });
+    } else {
+      this.snackBar.open('Note saved locally.', undefined, { duration: 1500 });
+    }
   }
 }
