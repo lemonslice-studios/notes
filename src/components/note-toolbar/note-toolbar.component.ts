@@ -1,4 +1,4 @@
-import {Component, model, output} from '@angular/core';
+import {Component, model, output, ChangeDetectionStrategy} from '@angular/core';
 import {ColorName, Names, Note} from '../../models/note.model';
 import {MatToolbar} from '@angular/material/toolbar';
 import {MatIconButton} from '@angular/material/button';
@@ -12,6 +12,7 @@ import {MatIcon} from '@angular/material/icon';
     MatIconButton
   ],
   templateUrl: './note-toolbar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './note-toolbar.component.css'
 })
 export class NoteToolbarComponent {

@@ -16,8 +16,7 @@ export class SettingsLocalStorageService {
   loadSettings(): SettingsData {
     const settings = localStorage.getItem('settings');
     return settings ? JSON.parse(settings) : {
-      syncWithRemote: false,
-      webdav: { remoteServer: '', username: '', password: '' }
+      syncWithRemote: false
     };
   }
 }

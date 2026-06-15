@@ -1,4 +1,4 @@
-import {Component, input, Output, EventEmitter} from '@angular/core';
+import {Component, input, Output, EventEmitter, ChangeDetectionStrategy} from '@angular/core';
 import {MatList, MatListItem, MatListItemIcon} from '@angular/material/list';
 import {MatIcon} from '@angular/material/icon';
 import {ColorName} from '../../models/note.model';
@@ -16,6 +16,7 @@ import {SettingsData} from '../../models/settings.config';
     MatListItemIcon
   ],
   templateUrl: './side-panel.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './side-panel.component.css'
 })
 export class SidePanelComponent {

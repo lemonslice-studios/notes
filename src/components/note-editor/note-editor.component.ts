@@ -1,10 +1,11 @@
-import {Component, ElementRef, input, output, viewChild} from '@angular/core';
+import {Component, ElementRef, input, output, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {ColorName, Note} from '../../models/note.model';
 
 @Component({
   selector: 'app-note-editor',
   imports: [],
   templateUrl: './note-editor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './note-editor.component.css'
 })
 export class NoteEditorComponent {

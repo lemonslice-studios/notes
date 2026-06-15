@@ -1,4 +1,4 @@
-import {Component, HostListener, inject} from '@angular/core';
+import {Component, HostListener, inject, ChangeDetectionStrategy} from '@angular/core';
 import {NoteToolbarComponent} from '../components/note-toolbar/note-toolbar.component';
 import {NoteEditorComponent} from '../components/note-editor/note-editor.component';
 import {SidePanelComponent} from '../components/side-panel/side-panel.component';
@@ -6,7 +6,7 @@ import {NoteLocalStorageService} from '../services/note-local-storage.service';
 import {ColorName, Names, Note} from '../models/note.model';
 import {SettingsData} from '../models/settings.config';
 import {SettingsLocalStorageService} from '../services/settings-local-storage.service';
-import {NoteBackendWebdavService} from '../services/note-backend-webdav.service';
+import {NoteBackendGdriveService} from '../services/note-backend-gdrive.service';
 import {MatSnackBar} from '@angular/material/snack-bar';
 
 @Component({
@@ -17,6 +17,7 @@ import {MatSnackBar} from '@angular/material/snack-bar';
     SidePanelComponent
   ],
   templateUrl: './app.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.component.css'
 })
 export class AppComponent {
@@ -29,7 +30,7 @@ export class AppComponent {
 
   constructor(public storage: NoteLocalStorageService,
               public settings: SettingsLocalStorageService,
-              public remote: NoteBackendWebdavService) {
+              public remote: NoteBackendGdriveService) {
     this.note = this.storage.loadNote(Names[0]);
     this.config = this.settings.loadSettings();
     this.initRemoteServer();
@@ -59,7 +60,7 @@ export class AppComponent {
     // save to remote
     if (this.config.syncWithRemote) {
       try {
-        this.remote.saveNoteWebDAV(this.note);
+        this.remote.saveNoteGDrive(this.note);
       } catch (e) {
         this.handleRemoteError()
       }
@@ -75,7 +76,7 @@ export class AppComponent {
 
   private loadAndSyncNote($event: ColorName) {
     if (this.config.syncWithRemote) {
-      this.remote.loadNoteWebDAV($event).then(note => {
+      this.remote.loadNoteGDrive($event).then(note => {
         if (this.note.content.includes(note.content)) {
           console.log("local includes remote. keeping local as is.");
           return;
@@ -113,7 +114,7 @@ export class AppComponent {
 
     this.syncNoteTimer = setTimeout(() => {
       if (this.config.syncWithRemote) {
-        this.remote.saveNoteWebDAV(this.note);
+        this.remote.saveNoteGDrive(this.note);
       }
     }, 10000);
   }
@@ -126,16 +127,28 @@ export class AppComponent {
   }
 
   async initRemoteServer() {
-    if (this.config.syncWithRemote && this.config.webdav) {
-
-      const success = await this.remote.init(this.config.webdav);
+    if (this.config.syncWithRemote) {
+      const success = await this.remote.init();
       if (!success) {
-        this.handleRemoteError();
+        const snackRef = this.snackBar.open('Google Drive authorization required.', 'Authorize', { duration: 5000 });
+        snackRef.onAction().subscribe(() => {
+          this.authorizeGDrive();
+        });
         return;
       }
       this.snackBar.open('Remote Server connected.', undefined, {duration: 1000});
       console.log("remote sync enabled");
       this.loadAndSyncNote(this.note.id);
+    }
+  }
+
+  async authorizeGDrive() {
+    try {
+      await this.remote.authorize();
+      this.snackBar.open('Google Drive authorized successfully.', undefined, {duration: 2000});
+      this.loadAndSyncNote(this.note.id);
+    } catch (error) {
+      this.snackBar.open('Failed to authorize Google Drive.', 'OK');
     }
   }
 

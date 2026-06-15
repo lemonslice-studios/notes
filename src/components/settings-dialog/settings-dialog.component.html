@@ -1,41 +1,33 @@
-<h2 mat-dialog-title>Settings</h2>
+<h2 mat-dialog-title>Sync Settings</h2>
 <mat-dialog-content>
-  <mat-tab-group>
-    <mat-tab label="General">
-      <div class="tab-content">
-        <h3>General Settings</h3>
-        <div class="general-settings">
-          <mat-checkbox [checked]="syncWithRemote" (change)="onSyncWithRemoteChange($event)">
-            Synchronize with Remote
-          </mat-checkbox>
+  <div class="settings-content">
+    <div class="general-settings">
+      <mat-checkbox [checked]="syncWithRemote" (change)="onSyncWithRemoteChange($event)">
+        Synchronize with Google Drive
+      </mat-checkbox>
+    </div>
+
+    @if (syncWithRemote) {
+      <div class="auth-status-container">
+        <div class="status-indicator">
+          <span>Status: </span>
+          @if (isAuthorized) {
+            <span class="status-badge authorized">Authorized</span>
+          } @else {
+            <span class="status-badge unauthorized">Not Authorized</span>
+          }
         </div>
+        
+        <button mat-raised-button color="primary" type="button" (click)="authorize()">
+          @if (isAuthorized) {
+            Re-Authorize Google Drive
+          } @else {
+            Authorize Google Drive
+          }
+        </button>
       </div>
-    </mat-tab>
-    <mat-tab label="Remote" [disabled]="!syncWithRemote">
-      <div class="tab-content">
-        <h3>WebDAV Configuration</h3>
-        <form [formGroup]="webdavForm" class="webdav-form">
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Remote Server</mat-label>
-            <input matInput formControlName="remoteServer" placeholder="https://example.com/webdav" type="url">
-            @if (webdavForm.get('remoteServer')?.hasError('pattern')) {
-              <mat-error>Please enter a valid URL (starting with http:// or https://)</mat-error>
-            }
-          </mat-form-field>
-
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Username</mat-label>
-            <input matInput formControlName="username" placeholder="Username">
-          </mat-form-field>
-
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Password</mat-label>
-            <input matInput formControlName="password" placeholder="Password" type="password">
-          </mat-form-field>
-        </form>
-      </div>
-    </mat-tab>
-  </mat-tab-group>
+    }
+  </div>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button (click)="onCancelClick()">Cancel</button>
